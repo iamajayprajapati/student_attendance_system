@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AttendEase — Login</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --primary: #4f46e5; --primary-dark: #3730a3; --primary-light: #ede9fe;
+      --green: #10b981; --red: #ef4444; --border: #e2e8f0;
+      --text: #1e293b; --text-muted: #64748b; --bg: #f1f5f9; --card: #ffffff;
+    }
+    html, body { height: 100%; font-family: 'Segoe UI', system-ui, sans-serif; font-size: 14px; background: var(--bg); color: var(--text); }
+
+    .auth-layout {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+
+    /* Left panel */
+    .auth-hero {
+      background: linear-gradient(145deg, #1e1b4b 0%, #312e81 50%, #4338ca 100%);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 48px; color: #fff; position: relative; overflow: hidden;
+    }
+    .auth-hero::before {
+      content: ''; position: absolute; width: 400px; height: 400px;
+      background: rgba(255,255,255,.04); border-radius: 50%;
+      top: -100px; right: -100px;
+    }
+    .auth-hero::after {
+      content: ''; position: absolute; width: 300px; height: 300px;
+      background: rgba(255,255,255,.04); border-radius: 50%;
+      bottom: -80px; left: -80px;
+    }
+    .hero-content { position: relative; z-index: 1; text-align: center; max-width: 380px; }
+    .hero-logo { display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 40px; }
+    .hero-logo i { font-size: 36px; color: #a5b4fc; }
+    .hero-logo span { font-size: 28px; font-weight: 800; letter-spacing: -0.5px; }
+    .hero-title { font-size: 32px; font-weight: 800; line-height: 1.2; margin-bottom: 16px; }
+    .hero-title span { color: #a5b4fc; }
+    .hero-sub { color: rgba(255,255,255,.65); font-size: 15px; line-height: 1.7; margin-bottom: 40px; }
+    .hero-features { display: flex; flex-direction: column; gap: 14px; text-align: left; }
+    .hero-feature { display: flex; align-items: center; gap: 12px; }
+    .hero-feature-icon { width: 36px; height: 36px; background: rgba(165,180,252,.2); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 15px; color: #a5b4fc; flex-shrink: 0; }
+    .hero-feature-text { font-size: 13px; color: rgba(255,255,255,.75); font-weight: 500; }
+
+    /* Right panel */
+    .auth-panel {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 48px 40px; overflow-y: auto;
+    }
+    .auth-box { width: 100%; max-width: 420px; }
+    .auth-box-header { margin-bottom: 32px; }
+    .auth-box-header h1 { font-size: 26px; font-weight: 800; color: var(--text); margin-bottom: 6px; }
+    .auth-box-header p { color: var(--text-muted); font-size: 14px; }
+
+    /* Tabs */
+    .auth-tabs { display: flex; background: var(--bg); border-radius: 10px; padding: 4px; margin-bottom: 28px; gap: 4px; }
+    .auth-tab {
+      flex: 1; padding: 9px; border-radius: 7px; border: none;
+      font-size: 14px; font-weight: 600; cursor: pointer;
+      color: var(--text-muted); background: transparent; transition: all .2s;
+    }
+    .auth-tab.active { background: var(--card); color: var(--primary); box-shadow: 0 1px 4px rgba(0,0,0,.1); }
+
+    /* Forms */
+    .auth-form { display: none; flex-direction: column; gap: 16px; }
+    .auth-form.active { display: flex; }
+
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+    .form-group label { font-size: 13px; font-weight: 600; color: var(--text); }
+    .input-wrap { position: relative; }
+    .input-wrap i { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-size: 14px; pointer-events: none; }
+    .input-wrap input {
+      width: 100%; padding: 11px 12px 11px 38px;
+      border: 1.5px solid var(--border); border-radius: 9px;
+      font-size: 14px; color: var(--text); outline: none;
+      background: var(--bg); transition: all .2s;
+    }
+    .input-wrap input:focus { border-color: var(--primary); background: #fff; box-shadow: 0 0 0 3px var(--primary-light); }
+    .input-wrap input.error { border-color: var(--red); }
+    .input-wrap .toggle-pw { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 14px; }
+    .input-wrap .toggle-pw:hover { color: var(--text); }
+
+    .field-error { color: var(--red); font-size: 12px; margin-top: 4px; display: none; }
+    .field-error.show { display: block; }
+
+    .form-options { display: flex; align-items: center; justify-content: space-between; }
+    .checkbox-label { display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 13px; color: var(--text-muted); }
+    .checkbox-label input[type=checkbox] { width: 15px; height: 15px; accent-color: var(--primary); cursor: pointer; }
+    .forgot-link { font-size: 13px; color: var(--primary); text-decoration: none; font-weight: 500; }
+    .forgot-link:hover { text-decoration: underline; }
+
+    .btn-auth {
+      width: 100%; padding: 13px; border: none; border-radius: 9px;
+      background: var(--primary); color: #fff;
+      font-size: 15px; font-weight: 700; cursor: pointer;
+      transition: all .2s; display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .btn-auth:hover { background: var(--primary-dark); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(79,70,229,.3); }
+    .btn-auth:active { transform: translateY(0); }
+    .btn-auth:disabled { background: #a5b4fc; cursor: not-allowed; transform: none; box-shadow: none; }
+
+    .divider { display: flex; align-items: center; gap: 12px; color: var(--text-muted); font-size: 12px; }
+    .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+    .auth-footer { text-align: center; font-size: 13px; color: var(--text-muted); margin-top: 8px; }
+    .auth-footer a { color: var(--primary); text-decoration: none; font-weight: 600; }
+    .auth-footer a:hover { text-decoration: underline; }
+
+    /* Alert */
+    .auth-alert {
+      padding: 12px 14px; border-radius: 8px; font-size: 13px;
+      display: flex; align-items: center; gap: 9px;
+      display: none;
+    }
+    .auth-alert.show { display: flex; }
+    .auth-alert.error { background: #fef2f2; color: var(--red); border: 1px solid #fecaca; }
+    .auth-alert.success { background: #f0fdf4; color: var(--green); border: 1px solid #bbf7d0; }
+
+    /* Password strength */
+    .pw-strength { margin-top: 6px; }
+    .pw-strength-bar { height: 4px; background: var(--border); border-radius: 2px; overflow: hidden; }
+    .pw-strength-fill { height: 100%; width: 0; border-radius: 2px; transition: all .3s; }
+    .pw-strength-label { font-size: 11px; color: var(--text-muted); margin-top: 4px; }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .auth-layout { grid-template-columns: 1fr; }
+      .auth-hero { display: none; }
+      .auth-panel { padding: 32px 20px; }
+    }
+  </style>
+</head>
+<body>
+<div class="auth-layout">
+
+  <!-- Left Hero -->
+  <div class="auth-hero">
+    <div class="hero-content">
+      <div class="hero-logo">
+        <i class="fas fa-graduation-cap"></i>
+        <span>AttendEase</span>
+      </div>
+      <h2 class="hero-title">Smart <span>Attendance</span> Tracking for Educators</h2>
+      <p class="hero-sub">Manage students, track daily attendance, and generate insightful reports — all in one place.</p>
+      <div class="hero-features">
+        <div class="hero-feature">
+          <div class="hero-feature-icon"><i class="fas fa-users"></i></div>
+          <div class="hero-feature-text">Manage unlimited students with ease</div>
+        </div>
+        <div class="hero-feature">
+          <div class="hero-feature-icon"><i class="fas fa-clipboard-check"></i></div>
+          <div class="hero-feature-text">Mark attendance in seconds</div>
+        </div>
+        <div class="hero-feature">
+          <div class="hero-feature-icon"><i class="fas fa-chart-bar"></i></div>
+          <div class="hero-feature-text">Detailed reports &amp; CSV export</div>
+        </div>
+        <div class="hero-feature">
+          <div class="hero-feature-icon"><i class="fas fa-lock"></i></div>
+          <div class="hero-feature-text">Private &amp; secure — data stays on your device</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right Auth Panel -->
+  <div class="auth-panel">
+    <div class="auth-box">
+      <div class="auth-box-header">
+        <h1 id="panelTitle">Welcome back</h1>
+        <p id="panelSub">Sign in to your account to continue</p>
+      </div>
+
+      <!-- Tabs -->
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="tabLogin" onclick="switchTab('login')">
+          <i class="fas fa-sign-in-alt"></i> Log In
+        </button>
+        <button class="auth-tab" id="tabSignup" onclick="switchTab('signup')">
+          <i class="fas fa-user-plus"></i> Sign Up
+        </button>
+      </div>
+
+      <!-- Alert -->
+      <div class="auth-alert" id="authAlert"><i class="fas fa-exclamation-circle"></i><span id="alertMsg"></span></div>
+
+      <!-- LOGIN FORM -->
+      <form class="auth-form active" id="loginForm" onsubmit="handleLogin(event)">
+        <div class="form-group">
+          <label for="loginEmail">Email address</label>
+          <div class="input-wrap">
+            <i class="fas fa-envelope"></i>
+            <input type="email" id="loginEmail" placeholder="you@example.com" autocomplete="email" />
+          </div>
+          <div class="field-error" id="loginEmailErr">Please enter a valid email.</div>
+        </div>
+        <div class="form-group">
+          <label for="loginPassword">Password</label>
+          <div class="input-wrap">
+            <i class="fas fa-lock"></i>
+            <input type="password" id="loginPassword" placeholder="Enter your password" autocomplete="current-password" />
+            <button type="button" class="toggle-pw" onclick="togglePw('loginPassword', this)"><i class="fas fa-eye"></i></button>
+          </div>
+          <div class="field-error" id="loginPasswordErr">Password is required.</div>
+        </div>
+        <div class="form-options">
+          <label class="checkbox-label">
+            <input type="checkbox" id="rememberMe" /> Remember me
+          </label>
+          <a href="#" class="forgot-link" onclick="showForgot(event)">Forgot password?</a>
+        </div>
+        <button type="submit" class="btn-auth" id="loginBtn">
+          <i class="fas fa-sign-in-alt"></i> Log In
+        </button>
+        <div class="auth-footer">
+          Don't have an account? <a href="#" onclick="switchTab('signup'); return false;">Sign up free</a>
+        </div>
+      </form>
+
+      <!-- SIGNUP FORM -->
+      <form class="auth-form" id="signupForm" onsubmit="handleSignup(event)">
+        <div class="form-group">
+          <label for="signupName">Full Name</label>
+          <div class="input-wrap">
+            <i class="fas fa-user"></i>
+            <input type="text" id="signupName" placeholder="e.g. Mr. John Smith" autocomplete="name" />
+          </div>
+          <div class="field-error" id="signupNameErr">Name is required.</div>
+        </div>
+        <div class="form-group">
+          <label for="signupEmail">Email address</label>
+          <div class="input-wrap">
+            <i class="fas fa-envelope"></i>
+            <input type="email" id="signupEmail" placeholder="you@example.com" autocomplete="email" />
+          </div>
+          <div class="field-error" id="signupEmailErr">Please enter a valid email.</div>
+        </div>
+        <div class="form-group">
+          <label for="signupPassword">Password</label>
+          <div class="input-wrap">
+            <i class="fas fa-lock"></i>
+            <input type="password" id="signupPassword" placeholder="At least 6 characters" autocomplete="new-password" oninput="checkStrength(this.value)" />
+            <button type="button" class="toggle-pw" onclick="togglePw('signupPassword', this)"><i class="fas fa-eye"></i></button>
+          </div>
+          <div class="pw-strength">
+            <div class="pw-strength-bar"><div class="pw-strength-fill" id="strengthFill"></div></div>
+            <div class="pw-strength-label" id="strengthLabel"></div>
+          </div>
+          <div class="field-error" id="signupPasswordErr">Password must be at least 6 characters.</div>
+        </div>
+        <div class="form-group">
+          <label for="signupConfirm">Confirm Password</label>
+          <div class="input-wrap">
+            <i class="fas fa-lock"></i>
+            <input type="password" id="signupConfirm" placeholder="Repeat your password" autocomplete="new-password" />
+            <button type="button" class="toggle-pw" onclick="togglePw('signupConfirm', this)"><i class="fas fa-eye"></i></button>
+          </div>
+          <div class="field-error" id="signupConfirmErr">Passwords do not match.</div>
+        </div>
+        <button type="submit" class="btn-auth" id="signupBtn">
+          <i class="fas fa-user-plus"></i> Create Account
+        </button>
+        <div class="auth-footer">
+          Already have an account? <a href="#" onclick="switchTab('login'); return false;">Log in</a>
+        </div>
+      </form>
+
+    </div>
+  </div>
+</div>
+
+<script>
+  // ===== STORAGE =====
+  const getUsers = () => JSON.parse(localStorage.getItem('sas_users') || '[]');
+  const saveUsers = (u) => localStorage.setItem('sas_users', JSON.stringify(u));
+  const setSession = (user, remember) => {
+    const data = { id: user.id, name: user.name, email: user.email };
+    sessionStorage.setItem('sas_session', JSON.stringify(data));
+    if (remember) localStorage.setItem('sas_session', JSON.stringify(data));
+  };
+
+  // Redirect if already logged in
+  window.addEventListener('DOMContentLoaded', () => {
+    const sess = sessionStorage.getItem('sas_session') || localStorage.getItem('sas_session');
+    if (sess) window.location.href = 'index.html';
+  });
+
+  // ===== TABS =====
+  function switchTab(tab) {
+    hideAlert();
+    const isLogin = tab === 'login';
+    document.getElementById('tabLogin').classList.toggle('active', isLogin);
+    document.getElementById('tabSignup').classList.toggle('active', !isLogin);
+    document.getElementById('loginForm').classList.toggle('active', isLogin);
+    document.getElementById('signupForm').classList.toggle('active', !isLogin);
+    document.getElementById('panelTitle').textContent = isLogin ? 'Welcome back' : 'Create your account';
+    document.getElementById('panelSub').textContent = isLogin ? 'Sign in to your account to continue' : 'Start tracking attendance for free';
+    clearErrors();
+  }
+
+  // ===== LOGIN =====
+  function handleLogin(e) {
+    e.preventDefault();
+    hideAlert(); clearErrors();
+    const email = document.getElementById('loginEmail').value.trim();
+    const password = document.getElementById('loginPassword').value;
+    const remember = document.getElementById('rememberMe').checked;
+    let valid = true;
+
+    if (!isValidEmail(email)) { showFieldError('loginEmailErr'); document.getElementById('loginEmail').classList.add('error'); valid = false; }
+    if (!password) { showFieldError('loginPasswordErr'); document.getElementById('loginPassword').classList.add('error'); valid = false; }
+    if (!valid) return;
+
+    const users = getUsers();
+    const user = users.find(u => u.email.toLowerCase() === email.toLowerCase());
+    if (!user) { showAlert('No account found with this email.', 'error'); return; }
+    if (user.password !== hashPw(password)) { showAlert('Incorrect password. Please try again.', 'error'); return; }
+
+    setSession(user, remember);
+    const btn = document.getElementById('loginBtn');
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Logging in…';
+    btn.disabled = true;
+    setTimeout(() => window.location.href = 'index.html', 800);
+  }
+
+  // ===== SIGNUP =====
+  function handleSignup(e) {
+    e.preventDefault();
+    hideAlert(); clearErrors();
+    const name     = document.getElementById('signupName').value.trim();
+    const email    = document.getElementById('signupEmail').value.trim();
+    const password = document.getElementById('signupPassword').value;
+    const confirm  = document.getElementById('signupConfirm').value;
+    let valid = true;
+
+    if (!name)                   { showFieldError('signupNameErr');     document.getElementById('signupName').classList.add('error');     valid = false; }
+    if (!isValidEmail(email))    { showFieldError('signupEmailErr');    document.getElementById('signupEmail').classList.add('error');    valid = false; }
+    if (password.length < 6)     { showFieldError('signupPasswordErr'); document.getElementById('signupPassword').classList.add('error'); valid = false; }
+    if (password !== confirm)    { showFieldError('signupConfirmErr');  document.getElementById('signupConfirm').classList.add('error');  valid = false; }
+    if (!valid) return;
+
+    const users = getUsers();
+    if (users.find(u => u.email.toLowerCase() === email.toLowerCase())) {
+      showAlert('An account with this email already exists.', 'error'); return;
+    }
+
+    const newUser = { id: genId(), name, email, password: hashPw(password), createdAt: Date.now() };
+    users.push(newUser);
+    saveUsers(users);
+    setSession(newUser, false);
+
+    const btn = document.getElementById('signupBtn');
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Creating account…';
+    btn.disabled = true;
+    showAlert('Account created! Redirecting…', 'success');
+    setTimeout(() => window.location.href = 'index.html', 900);
+  }
+
+  // ===== FORGOT PASSWORD =====
+  function showForgot(e) {
+    e.preventDefault();
+    const email = document.getElementById('loginEmail').value.trim();
+    const users = getUsers();
+    if (!email || !isValidEmail(email)) { showAlert('Enter your email address first.', 'error'); return; }
+    const user = users.find(u => u.email.toLowerCase() === email.toLowerCase());
+    if (!user) { showAlert('No account found with this email.', 'error'); return; }
+    showAlert('Password reset is not available in offline mode. Your password is stored locally.', 'error');
+  }
+
+  // ===== PASSWORD STRENGTH =====
+  function checkStrength(pw) {
+    const fill = document.getElementById('strengthFill');
+    const label = document.getElementById('strengthLabel');
+    if (!pw) { fill.style.width = '0'; label.textContent = ''; return; }
+    let score = 0;
+    if (pw.length >= 6) score++;
+    if (pw.length >= 10) score++;
+    if (/[A-Z]/.test(pw)) score++;
+    if (/[0-9]/.test(pw)) score++;
+    if (/[^A-Za-z0-9]/.test(pw)) score++;
+    const levels = [
+      { w: '20%', color: '#ef4444', text: 'Very weak' },
+      { w: '40%', color: '#f97316', text: 'Weak' },
+      { w: '60%', color: '#f59e0b', text: 'Fair' },
+      { w: '80%', color: '#3b82f6', text: 'Good' },
+      { w: '100%', color: '#10b981', text: 'Strong' },
+    ];
+    const l = levels[Math.min(score - 1, 4)] || levels[0];
+    fill.style.width = l.w; fill.style.background = l.color; label.textContent = l.text; label.style.color = l.color;
+  }
+
+  // ===== TOGGLE PASSWORD =====
+  function togglePw(id, btn) {
+    const input = document.getElementById(id);
+    const isText = input.type === 'text';
+    input.type = isText ? 'password' : 'text';
+    btn.innerHTML = `<i class="fas fa-eye${isText ? '' : '-slash'}"></i>`;
+  }
+
+  // ===== HELPERS =====
+  function isValidEmail(e) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e); }
+  function genId() { return Date.now().toString(36) + Math.random().toString(36).slice(2); }
+
+  // Simple hash — adequate for localStorage-only demo app
+  function hashPw(pw) {
+    let h = 0;
+    for (let i = 0; i < pw.length; i++) { h = (Math.imul(31, h) + pw.charCodeAt(i)) | 0; }
+    return 'h' + Math.abs(h).toString(16) + pw.length;
+  }
+
+  function showAlert(msg, type) {
+    const el = document.getElementById('authAlert');
+    document.getElementById('alertMsg').textContent = msg;
+    el.className = 'auth-alert show ' + type;
+  }
+  function hideAlert() { document.getElementById('authAlert').className = 'auth-alert'; }
+
+  function showFieldError(id) { document.getElementById(id).classList.add('show'); }
+  function clearErrors() {
+    document.querySelectorAll('.field-error').forEach(e => e.classList.remove('show'));
+    document.querySelectorAll('input').forEach(e => e.classList.remove('error'));
+  }
+</script>
+</body>
+</html>
